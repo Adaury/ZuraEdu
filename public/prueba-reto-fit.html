@@ -98,6 +98,16 @@ input[type=url]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(-
       <p style="margin-top:12px" id="r-estado"></p>
       <p class="aviso suave">Código de resultado para tu docente:</p>
       <p class="codigo" id="r-codigo" style="margin-top:8px"></p>
+      <div class="centro" style="margin-top:14px">
+        <p class="suave" style="text-align:center">Tu docente puede escanear este código con su teléfono, sin internet.</p>
+        <div class="qr" id="r-qr"></div>
+        <div class="fila" style="justify-content:center">
+          <button class="btn sec" id="b-copiar" type="button">Copiar código</button>
+          <a class="btn" id="b-wa" target="_blank" rel="noopener" style="text-decoration:none">Enviar por WhatsApp</a>
+        </div>
+        <p class="suave" id="r-copia" hidden>Código copiado.</p>
+        <p class="suave" style="text-align:center">Sin señal ahora: toma una captura de esta pantalla y envíala cuando tengas internet.</p>
+      </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:0;margin-top:12px" class="card">
       <h2>Revisión</h2>
@@ -2539,6 +2549,10 @@ function mostrarResultado(nombre,aciertos,fecha){
   $("r-pct").textContent=Math.round(aciertos/N*100)+" %";
   $("r-codigo").textContent=nombre+" · "+aciertos+"/"+N+" · "+fecha;
   $("r-estado").textContent="Guardando tu resultado…";
+  const cod=nombre+" · "+aciertos+"/"+N+" · "+fecha;
+  try{const q=qrcode(0,"M"); q.addData(cod); q.make(); $("r-qr").innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});
+    $("r-qr").firstChild.setAttribute("width","200"); $("r-qr").firstChild.setAttribute("height","200");}catch(e){}
+  $("b-wa").href="https://wa.me/?text="+encodeURIComponent("Prueba Reto Fit: "+cod);
   const rev=$("r-rev"); rev.textContent="";
   const orden=TEST.map((t,n)=>({t,n,ok:t.ops[t.resp].ok})).sort((a,b)=>a.ok-b.ok||a.n-b.n);
   orden.forEach(({t,n,ok})=>{
@@ -2551,6 +2565,11 @@ function mostrarResultado(nombre,aciertos,fecha){
   });
   vista("v-res");
 }
+$("b-copiar").onclick=async()=>{
+  const t=$("r-codigo").textContent, ok=()=>{$("r-copia").hidden=false};
+  try{await navigator.clipboard.writeText(t);ok()}
+  catch(e){const r=document.createRange();r.selectNodeContents($("r-codigo"));const g=getSelection();g.removeAllRanges();g.addRange(r)}
+};
 async function guardar(nombre,aciertos){
   try{
     const l=JSON.parse(localStorage.getItem("pf-res")||"[]"); l.push({nombre,aciertos,total:N,fecha:new Date().toISOString()});

@@ -125,6 +125,7 @@ input[type=url]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(-
     <div class="card centro" style="margin-top:12px">
       <h2 style="align-self:flex-start">Código QR para los estudiantes</h2>
       <div class="qr" id="qr"></div>
+      <p class="err" id="qr-vacio" hidden style="text-align:center">Todavía no hay código. Pega abajo el enlace público donde está esta prueba (debe empezar por https://) y el código aparece aquí.</p>
       <div style="width:100%">
         <label class="suave" for="enlace">Enlace de la prueba</label>
         <input type="url" id="enlace" placeholder="https://…">
@@ -2581,6 +2582,7 @@ async function guardar(nombre,aciertos){
 // Docente
 function pintarQR(){
   const el=$("qr"), t=$("enlace").value.trim(); el.textContent="";
+  $("qr-vacio").hidden=!!t;
   if(!t){el.hidden=true;return}
   try{const q=qrcode(0,"M"); q.addData(t); q.make(); el.innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true}); el.hidden=false;
     el.firstChild.setAttribute("width","240"); el.firstChild.setAttribute("height","240");}
